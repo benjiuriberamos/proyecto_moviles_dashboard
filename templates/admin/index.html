@@ -1,0 +1,116 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+    
+    <!-- Firestore Apps Section -->
+    {% if firestore_apps %}
+    <div class="app-firestore module">
+        <table>
+            <caption>
+                <a href="#" class="section">🔥 Firebase Firestore</a>
+            </caption>
+            {% for app in firestore_apps %}
+                {% for model in app.models %}
+                <tr class="model-{{ model.object_name|lower }}">
+                    <th scope="row">
+                        <a href="{% url model.admin_url %}">{{ model.name }}</a>
+                    </th>
+                    <td>
+                        <a href="{% url model.add_url %}" class="addlink">{% trans 'Add' %}</a>
+                    </td>
+                    <td>
+                        <a href="{% url model.admin_url %}" class="changelink">{% trans 'Change' %}</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+    
+    <!-- Default Django Apps -->
+    {% if app_list %}
+        {% for app in app_list %}
+            <div class="app-{{ app.app_label }} module{% if app.app_url in request.path|urlencode %} current-app{% endif %}">
+            <table>
+            <caption>
+                <a href="{{ app.app_url }}" class="section" title="{% blocktrans with name=app.name %}Models in the {{ name }} application{% endblocktrans %}">{{ app.name }}</a>
+            </caption>
+            {% for model in app.models %}
+                <tr class="model-{{ model.object_name|lower }}">
+                {% if model.admin_url %}
+                    <th scope="row"><a href="{{ model.admin_url }}"{% if model.admin_url in request.path|urlencode %} aria-current="page"{% endif %}>{{ model.name }}</a></th>
+                {% else %}
+                    <th scope="row">{{ model.name }}</th>
+                {% endif %}
+
+                {% if model.add_url %}
+                    <td><a href="{{ model.add_url }}" class="addlink">{% trans 'Add' %}</a></td>
+                {% else %}
+                    <td>&nbsp;</td>
+                {% endif %}
+
+                {% if model.admin_url and show_changelinks %}
+                    {% if model.view_only %}
+                    <td><a href="{{ model.admin_url }}" class="viewlink">{% trans 'View' %}</a></td>
+                    {% else %}
+                    <td><a href="{{ model.admin_url }}" class="changelink">{% trans 'Change' %}</a></td>
+                    {% endif %}
+                {% elif show_changelinks %}
+                    <td>&nbsp;</td>
+                {% endif %}
+                </tr>
+            {% endfor %}
+            </table>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>{% trans 'You don\'t have permission to view or edit anything.' %}</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+    <div class="module" id="recent-actions-module">
+        <h2>{% trans 'Recent actions' %}</h2>
+        <h3>{% trans 'My actions' %}</h3>
+        {% load log %}
+        {% get_admin_log 10 as admin_log for_user user %}
+        {% if not admin_log %}
+        <p>{% trans 'None available' %}</p>
+        {% else %}
+        <ul class="actionlist">
+        {% for entry in admin_log %}
+        <li class="{% if entry.is_addition %}addlink{% elif entry.is_change %}changelink{% elif entry.is_deletion %}deletelink{% endif %}">
+            {% if entry.is_deletion or not entry.get_admin_url %}
+                {{ entry.object_repr }}
+            {% else %}
+                <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+            {% endif %}
+            <br>
+            {% if entry.content_type %}
+                <span class="mini quiet">{% filter capfirst %}{{ entry.content_type }}{% endfilter %}</span>
+            {% else %}
+                <span class="mini quiet">{% trans 'Unknown content' %}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    
+    <!-- Quick Links -->
+    <div class="module">
+        <h2>🚀 Accesos Rápidos</h2>
+        <ul>
+            <li><a href="{% url 'admin:product_list' %}">📦 Ver Productos</a></li>
+            <li><a href="{% url 'admin:product_create' %}">➕ Nuevo Producto</a></li>
+            <li><a href="{% url 'api:health-check' %}" target="_blank">💚 Health Check API</a></li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,79 @@
+{% extends "admin/products/base.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    .delete-card {
+        max-width: 500px;
+        text-align: center;
+    }
+    
+    .delete-icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+    }
+    
+    .delete-message {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .product-name-delete {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--danger-color);
+        margin-bottom: 20px;
+    }
+    
+    .warning-text {
+        background-color: #fff3cd;
+        color: #856404;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+    
+    .delete-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+</style>
+{% endblock %}
+
+{% block products_content %}
+<div class="page-header">
+    <h1 class="page-title">{{ title }}</h1>
+    <a href="{% url 'admin:product_list' %}" class="btn btn-secondary">
+        ← Volver a la lista
+    </a>
+</div>
+
+<div class="card delete-card">
+    <div class="delete-icon">⚠️</div>
+    
+    <p class="delete-message">¿Estás seguro que deseas eliminar el producto?</p>
+    
+    <p class="product-name-delete">"{{ product.name }}"</p>
+    
+    <div class="warning-text">
+        <strong>¡Atención!</strong> Esta acción no se puede deshacer. 
+        El producto será eliminado permanentemente de Firebase Firestore.
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="delete-actions">
+            <button type="submit" class="btn btn-danger">
+                🗑️ Sí, Eliminar
+            </button>
+            <a href="{% url 'admin:product_list' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

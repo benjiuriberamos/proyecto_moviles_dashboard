@@ -1,0 +1,202 @@
+{% extends "admin/products/base.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    .detail-card {
+        max-width: 800px;
+    }
+    
+    .product-header {
+        display: flex;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .product-image-large {
+        width: 250px;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .product-image-placeholder-large {
+        width: 250px;
+        height: 250px;
+        background-color: #e9ecef;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #adb5bd;
+        font-size: 14px;
+    }
+    
+    .product-info h2 {
+        margin: 0 0 10px 0;
+        color: #333;
+    }
+    
+    .product-price-large {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--success-color);
+        margin-bottom: 15px;
+    }
+    
+    .product-category-large {
+        display: inline-block;
+        padding: 8px 16px;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 20px;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+    
+    .product-description {
+        color: #666;
+        line-height: 1.6;
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    
+    .product-meta {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .meta-item {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .meta-label {
+        font-size: 12px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .meta-value {
+        font-size: 14px;
+        color: #333;
+        font-weight: 500;
+    }
+    
+    .detail-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+    }
+    
+    .status-badge-large {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+    
+    .status-active {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .status-inactive {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+</style>
+{% endblock %}
+
+{% block products_content %}
+<div class="page-header">
+    <h1 class="page-title">{{ title }}</h1>
+    <a href="{% url 'admin:product_list' %}" class="btn btn-secondary">
+        ← Volver a la lista
+    </a>
+</div>
+
+<div class="card detail-card">
+    <div class="product-header">
+        {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image-large">
+        {% else %}
+            <div class="product-image-placeholder-large">Sin imagen</div>
+        {% endif %}
+        
+        <div class="product-info">
+            <h2>
+                {{ product.name }}
+                {% if product.active %}
+                    <span class="status-badge-large status-active">✓ Activo</span>
+                {% else %}
+                    <span class="status-badge-large status-inactive">✗ Inactivo</span>
+                {% endif %}
+            </h2>
+            <div class="product-price-large">${{ product.price|floatformat:2 }}</div>
+            <span class="product-category-large">{{ product.category }}</span>
+        </div>
+    </div>
+    
+    {% if product.description %}
+    <div class="product-description">
+        <strong>Descripción:</strong><br>
+        {{ product.description }}
+    </div>
+    {% endif %}
+    
+    <div class="product-meta">
+        <div class="meta-item">
+            <span class="meta-label">ID del Documento</span>
+            <span class="meta-value">{{ product.id }}</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">Categoría</span>
+            <span class="meta-value">{{ product.category }}</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">Estado</span>
+            <span class="meta-value">
+                {% if product.active %}
+                    ✓ Activo
+                {% else %}
+                    ✗ Inactivo
+                {% endif %}
+            </span>
+        </div>
+        {% if product.created_at %}
+        <div class="meta-item">
+            <span class="meta-label">Fecha de Creación</span>
+            <span class="meta-value">{{ product.created_at }}</span>
+        </div>
+        {% endif %}
+        {% if product.updated_at %}
+        <div class="meta-item">
+            <span class="meta-label">Última Actualización</span>
+            <span class="meta-value">{{ product.updated_at }}</span>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="detail-actions">
+        <a href="{% url 'admin:product_update' product.id %}" class="btn btn-primary">
+            ✏️ Editar Producto
+        </a>
+        <a href="{% url 'admin:product_delete' product.id %}" class="btn btn-danger">
+            🗑️ Eliminar Producto
+        </a>
+    </div>
+</div>
+{% endblock %}
+

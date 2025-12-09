@@ -1,0 +1,16 @@
+# Django Framework
+Django>=6.0,<7.0
+djangorestframework>=3.16.0,<4.0
+
+# Firebase/Firestore
+firebase-admin>=7.1.0,<8.0
+
+# HTTP Client (for Culqi API)
+httpx>=0.28.0,<1.0
+
+# Environment Variables
+python-dotenv>=1.0.0,<2.0
+
+# Development Tools (optional)
+# pytest>=8.0.0
+# pytest-django>=4.0.0
