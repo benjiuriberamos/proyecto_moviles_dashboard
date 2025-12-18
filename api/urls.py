@@ -7,6 +7,7 @@ Following REST conventions and Clean Architecture presentation layer patterns.
 
 from django.urls import path
 from api.views import HealthCheckView, TestFirestoreView
+from api.chat_views import ChatView
 from api.payment_views import (
     CreatePaymentView,
     PaymentDetailView,
@@ -22,6 +23,9 @@ urlpatterns = [
     
     # Test Firestore connection
     path('test-firestore/', TestFirestoreView.as_view(), name='test-firestore'),
+    
+    # Chat endpoint
+    path('chat/', ChatView.as_view(), name='chat'),
     
     # Payment endpoints
     path('payments/', CreatePaymentView.as_view(), name='payment-create'),
